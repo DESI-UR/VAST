@@ -352,7 +352,7 @@ class VoidMapVF():
              ra0, ra1, cz0, cz1, title, graph = None, zlimits = True, rot = 0, 
              colors = ["blue","blue","blue"], gal_colors = ["black","red"], include_gals=True, include_voids=True, alpha=0.2, border_alpha = 1,
              include_legend = True, horiz_legend_offset=.8, vert_legend_offset = 1, linewidth=1.5,
-                    plot_sdss = True, sdss_lim=332.38626, sdss_color='magenta', 
+                    plot_sdss = True, sdss_lim=332.38626, sdss_color='magenta', title_pad=6.0,
              mag_limit = None, galaxy_point_size = 1, return_plot_data=False):
         '''
         Plot VoidFinder voids within a survey volume.
@@ -457,7 +457,7 @@ class VoidMapVF():
 
             aux_ax3.set_aspect(1) #Should be needed for equal aspect ratio but has also caused errors in past
 
-            plt.title(f"{title} $\delta$ = {dec}$^\circ$", loc='left',)
+            plt.title(f"{title} $\delta$ = {dec}$^\circ$", loc='left', pad=title_pad)
         else:
             fig, ax3, aux_ax3 = graph[0], graph[1], graph[2]
             
@@ -496,7 +496,7 @@ class VoidMapVF():
         if include_gals:
             # Edge galaxies
             #gdcut = (gr[eflag_vf]*np.sin((gdec[eflag_vf] - dec)*D2R))**2 < wdth**2
-            #aux_ax3.scatter(gra[eflag_vf][gdcut], gr[eflag_vf][gdcut], color='g', s=1, alpha=0.5)
+            #aux_ax3.scatter(gra[eflag_vf][gdcut], gr[eflag_vf][gdcut], color='g', s=galaxy_point_size, alpha=0.5)
 
             # Wall galaxies
             gdcut = (self.gr[self.wflag_vf]*np.sin((self.gdec[self.wflag_vf] - dec)*D2R))**2. < wdth**2.
@@ -573,7 +573,7 @@ class VoidMapVF():
     def plot_xyz(self,plane_height,wdth,npc,chkdpth, 
                 title, h="x",v="y",n="z", h_range = (0,50), v_range = (0,50), graph = None, 
                 linewidth = 1.5,
-                colors = ["blue","blue","blue"],gal_colors = ["black","red"],include_gals=True,alpha=0.2, border_alpha = 1,scale=1,
+                colors = ["blue","blue","blue"],gal_colors = ["black","red"],include_gals=True,alpha=0.2, border_alpha = 1,figure_scale=1, galaxy_point_size=1,
                 return_plot_data = False):
             '''
             Plot VoidFinder voids within a cubic simulation volume
@@ -625,6 +625,12 @@ class VoidMapVF():
             border_alpha: the alpha value for the borders of the
                 plotted voids
 
+            figure_scale (float): A multiplier to the defualt figure 
+                size of 800/96
+
+            galaxy_point_size (float): The size of the markers for the
+                plotted galaxies
+
             returns:
             ----------------------------------------------------------
             [fig, ax]: the graph's figure and axis
@@ -649,7 +655,7 @@ class VoidMapVF():
 
                 v_scale = (v_range[1]-v_range[0])/(h_range[1]-h_range[0])
 
-                fig, ax = plt.subplots(num=1, figsize=(scale*800/96, scale*v_scale*800/96))
+                fig, ax = plt.subplots(num=1, figsize=(figure_scale*800/96, figure_scale*v_scale*800/96))
 
                 ax.set_xlabel(h)
                 ax.set_ylabel(v)
@@ -685,7 +691,7 @@ class VoidMapVF():
 
                     if return_plot_data:
                         plot_data.append([Cr2, Cra2])
-                    #plt.scatter(vfh4[i], vfv4[i], color='orange',s=1) #debugging hole locations
+                    #plt.scatter(vfh4[i], vfv4[i], color='orange',s=galaxy_point_size) #debugging hole locations
 
                 #Cr2,Cra2 = gcp3(vfx4[i],vfy4[i],vfz4[i],vfr2[i],vfrad2[i],vfdec2[i],dec,npc,chkdpth)
                 #if len(Cr2)>0:
@@ -694,18 +700,18 @@ class VoidMapVF():
             if include_gals:
                 # Edge galaxies
                 #gdcut = (gr[eflag_vf]*np.sin((gdec[eflag_vf] - dec)*D2R))**2 < wdth**2
-                #aux_ax3.scatter(gra[eflag_vf][gdcut], gr[eflag_vf][gdcut], color='g', s=1, alpha=0.5)
+                #aux_ax3.scatter(gra[eflag_vf][gdcut], gr[eflag_vf][gdcut], color='g', s=galaxy_point_size, alpha=0.5)
 
                 # Wall galaxies
                 gdcut = (gn[self.wflag_vf] - plane_height)**2. < wdth**2.
-                ax.scatter(gh[self.wflag_vf][gdcut], gv[self.wflag_vf][gdcut], color=gal_colors[0], s=1)
+                ax.scatter(gh[self.wflag_vf][gdcut], gv[self.wflag_vf][gdcut], color=gal_colors[0], s=galaxy_point_size)
 
                 if return_plot_data:
                     plot_data.append([gh[self.wflag_vf][gdcut], gv[self.wflag_vf][gdcut]])
 
                 # Void galaxies
                 gdcut = (gn[self.gflag_vf] - plane_height)**2. < wdth**2.
-                ax.scatter(gh[self.gflag_vf][gdcut], gv[self.gflag_vf][gdcut], color=gal_colors[1], s=1)
+                ax.scatter(gh[self.gflag_vf][gdcut], gv[self.gflag_vf][gdcut], color=gal_colors[1], s=galaxy_point_size)
                 
                 if return_plot_data:
                     plot_data.append([gh[self.gflag_vf][gdcut], gv[self.gflag_vf][gdcut]])
@@ -1111,7 +1117,7 @@ class VoidMapV2():
              ra0, ra1, cz0, cz1, title, graph = None, zlimits = True, rot = 0, 
              colors = ["blue","blue"],include_gals=True,alpha=0.2, border_alpha = 1, include_legend = True,
              horiz_legend_offset=.8, vert_legend_offset=1, plot_sdss = True, linewidth = 1.5,
-                    plot_edge_voids=True, title_pad=6.0, #TODO add title_pad to VF
+                    plot_edge_voids=True, title_pad=6.0, 
                     sdss_lim=332.38626, sdss_color='magenta', 
              mag_limit = None, galaxy_point_size=1, return_plot_data=False):
         '''
@@ -1322,7 +1328,7 @@ class VoidMapV2():
     def plot_xyz(self,plane_height,wdth,
                 title, h="x",v="y",n="z", h_range = (0,50), v_range = (0,50), graph = None, 
                 linewidth = 1.5,
-                colors = ["blue","blue"],gal_colors = ["black","red"],include_gals=True,alpha=0.2, border_alpha = 1,scale=1,
+                colors = ["blue","blue"],gal_colors = ["black","red"],include_gals=True,alpha=0.2, border_alpha = 1,figure_scale=1, galaxy_point_size=1,
                  plot_edge_voids=True,
                 return_plot_data = False):
             '''
@@ -1371,6 +1377,12 @@ class VoidMapV2():
             border_alpha: the alpha value for the borders of the
                 plotted voids
 
+            figure_scale (float): A multiplier to the defualt figure 
+                size of 800/96
+
+            galaxy_point_size (float): The size of the markers for the
+                plotted galaxies
+
             returns:
             ----------------------------------------------------------
             [fig, ax]: the graph's figure and axis
@@ -1393,7 +1405,7 @@ class VoidMapV2():
 
                 v_scale = (v_range[1]-v_range[0])/(h_range[1]-h_range[0])
 
-                fig, ax = plt.subplots(num=1, figsize=(scale*800/96, scale*v_scale*800/96))
+                fig, ax = plt.subplots(num=1, figsize=(figure_scale*800/96, figure_scale*v_scale*800/96))
 
                 ax.set_xlabel(h)
                 ax.set_ylabel(v)
@@ -1445,18 +1457,18 @@ class VoidMapV2():
             if include_gals:
                 # Edge galaxies
                 #gdcut = (gr[eflag_vf]*np.sin((gdec[eflag_vf] - dec)*D2R))**2 < wdth**2
-                #aux_ax3.scatter(gra[eflag_vf][gdcut], gr[eflag_vf][gdcut], color='g', s=1, alpha=0.5)
+                #aux_ax3.scatter(gra[eflag_vf][gdcut], gr[eflag_vf][gdcut], color='g', s=galaxy_point_size, alpha=0.5)
 
                 # Wall galaxies
                 gdcut = (gn[self.wflag_v2] - plane_height)**2. < wdth**2.
-                ax.scatter(gh[self.wflag_v2][gdcut], gv[self.wflag_v2][gdcut], color=gal_colors[0], s=1)
+                ax.scatter(gh[self.wflag_v2][gdcut], gv[self.wflag_v2][gdcut], color=gal_colors[0], s=galaxy_point_size)
                 
                 if return_plot_data:
                     plot_data.append([gh[self.wflag_v2][gdcut], gv[self.wflag_v2][gdcut]])
 
                 # Void galaxies
                 gdcut = (gn[self.gflag_v2] - plane_height)**2. < wdth**2.
-                ax.scatter(gh[self.gflag_v2][gdcut], gv[self.gflag_v2][gdcut], color=gal_colors[1], s=1)
+                ax.scatter(gh[self.gflag_v2][gdcut], gv[self.gflag_v2][gdcut], color=gal_colors[1], s=galaxy_point_size)
                 
                 if return_plot_data:
                     plot_data.append([gh[self.gflag_v2][gdcut], gv[self.gflag_v2][gdcut]])
